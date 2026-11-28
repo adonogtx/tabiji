@@ -15,9 +15,10 @@ public class Reservation {
     private final Long id;
     private final ScheduledTrip trip;
     private final Seat seat;
+    @ToString.Exclude
     private final String passengerName;
     private final Instant createdAt;
-    private final ReservationStatus status;
+    private ReservationStatus status;
 
     @Builder
     public Reservation(Long id, ScheduledTrip trip, Seat seat, String passengerName, Instant createdAt) {
@@ -46,5 +47,16 @@ public class Reservation {
         this.passengerName = passengerName;
         this.createdAt = createdAt;
         this.status = ReservationStatus.ACTIVE;
+    }
+
+    public boolean isActive() {
+        return this.status == ReservationStatus.ACTIVE;
+    }
+
+    public void cancel() {
+        if (!isActive()) {
+            throw new DomainException("The reservation " + this.id + " cannot be cancelled because its status is " + this.status);
+        }
+        this.status = ReservationStatus.CANCELLED;
     }
 }

@@ -129,4 +129,46 @@ class ReservationTest {
                 .isInstanceOf(DomainException.class)
                 .hasMessage("The field 'createdAt' is required");
     }
+
+    @Test
+    @DisplayName("Cancel changes status to CANCELLED when reservation is active")
+    void cancel_ChangesStatusToCancelled_WhenReservationIsActive() {
+        var reservation = reservationUtils.newReservation();
+
+        reservation.cancel();
+
+        assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.CANCELLED);
+    }
+
+    @Test
+    @DisplayName("Cancel throws DomainException when reservation is already cancelled")
+    void cancel_ThrowsDomainException_WhenReservationIsAlreadyCancelled() {
+        var reservation = reservationUtils.newReservation();
+
+        reservation.cancel();
+
+        assertThatThrownBy(reservation::cancel)
+                .isInstanceOf(DomainException.class)
+                .hasMessage("The reservation 1 cannot be cancelled because its status is CANCELLED");
+
+        assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.CANCELLED);
+    }
+
+    @Test
+    @DisplayName("IsActive returns true when reservation is active")
+    void isActive_ReturnsTrue_WhenReservationIsActive() {
+        var reservation = reservationUtils.newReservation();
+
+        assertThat(reservation.isActive()).isTrue();
+    }
+
+    @Test
+    @DisplayName("IsActive returns false when reservation is cancelled")
+    void isActive_ReturnsFalse_WhenReservationIsCancelled() {
+        var reservation = reservationUtils.newReservation();
+
+        reservation.cancel();
+
+        assertThat(reservation.isActive()).isFalse();
+    }
 }
