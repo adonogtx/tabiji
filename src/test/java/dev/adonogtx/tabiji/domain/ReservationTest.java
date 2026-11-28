@@ -141,7 +141,7 @@ class ReservationTest {
     }
 
     @Test
-    @DisplayName("Throw exception when reservation is already cancelled")
+    @DisplayName("Cancel throws DomainException when reservation is already cancelled")
     void cancel_ThrowsDomainException_WhenReservationIsAlreadyCancelled() {
         var reservation = reservationUtils.newReservation();
 
@@ -149,7 +149,7 @@ class ReservationTest {
 
         assertThatThrownBy(reservation::cancel)
                 .isInstanceOf(DomainException.class)
-                .hasMessage("The reservation " + reservation.getId() + " cannot be cancelled because its status is CANCELLED");
+                .hasMessage("The reservation 1 cannot be cancelled because its status is CANCELLED");
 
         assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.CANCELLED);
     }
