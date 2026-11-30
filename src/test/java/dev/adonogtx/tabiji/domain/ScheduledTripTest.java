@@ -238,4 +238,26 @@ class ScheduledTripTest {
         assertThatThrownBy(() -> trip.getSeats().add(seat))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
+
+    @Test
+    @DisplayName("Throw exception when normalized seat already exists in this trip")
+    void addSeat_ThrowsDomainException_WhenNormalizedSeatAlreadyExists() {
+        var trip = scheduledTripUtils.newScheduledTrip();
+
+        var seat = Seat.builder()
+                .carNumber(3)
+                .seatCode(" 12a ")
+                .build();
+
+        var sameSeat = Seat.builder()
+                .carNumber(3)
+                .seatCode("12A")
+                .build();
+
+        trip.addSeat(seat);
+
+        assertThatThrownBy(() -> trip.addSeat(sameSeat))
+                .isInstanceOf(DomainException.class)
+                .hasMessage("The seat already exists in this trip");
+    }
 }
