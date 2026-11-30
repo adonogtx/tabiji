@@ -170,8 +170,20 @@ class ScheduledTripTest {
     void addSeat_ThrowsDomainException_WhenSeatAlreadyExists() {
 
         var trip = scheduledTripUtils.newScheduledTrip();
-        var seat = Seat.builder().carNumber(3).seatCode("12A").build();
-        var sameSeat = Seat.builder().carNumber(3).seatCode("12A").build();
+
+        var seat = Seat.builder()
+                .carNumber(3)
+                .seatCode(" 12a ")
+                .build();
+
+        var sameSeat = Seat.builder()
+                .carNumber(3)
+                .seatCode("12A")
+                .build();
+
+        assertThat(seat)
+                .isEqualTo(sameSeat)
+                .hasSameHashCodeAs(sameSeat);
 
         trip.addSeat(seat);
 
