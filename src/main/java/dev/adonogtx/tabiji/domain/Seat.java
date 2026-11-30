@@ -5,6 +5,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 
+import java.util.Locale;
+
 @Getter
 @EqualsAndHashCode
 @ToString
@@ -21,7 +23,13 @@ public class Seat {
             throw new DomainException("The field 'seatCode' is required");
         }
 
+        String strippedSeatCode = seatCode.strip();
+
+        if (strippedSeatCode.codePoints().anyMatch(Character::isWhitespace)) {
+            throw new DomainException("The field 'seatCode' must not contain whitespace");
+        }
+
         this.carNumber = carNumber;
-        this.seatCode = seatCode;
+        this.seatCode = strippedSeatCode.toUpperCase(Locale.ROOT);
     }
 }
