@@ -5,6 +5,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 
+import java.util.Locale;
+
 @Getter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString
@@ -21,7 +23,14 @@ public class Station {
         if (name == null || name.isBlank()) {
             throw new DomainException("The field 'name' is required");
         }
-        this.code = code;
+
+        String strippedCode = code.strip();
+
+        if (strippedCode.codePoints().anyMatch(Character::isWhitespace)) {
+            throw new DomainException("The field 'code' must not contain whitespace");
+        }
+
+        this.code = strippedCode.toUpperCase(Locale.ROOT);
         this.name = name;
     }
 }
