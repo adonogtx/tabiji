@@ -11,17 +11,26 @@ import java.util.Locale;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString
 public class Station {
+
     @EqualsAndHashCode.Include
     private final String code;
+
     private final String name;
 
     @Builder
     public Station(String code, String name) {
-        if (code == null || code.isBlank()) {
-            throw new DomainException("The field 'code' is required");
-        }
+        this.code = normalizeCode(code);
+
         if (name == null || name.isBlank()) {
             throw new DomainException("The field 'name' is required");
+        }
+
+        this.name = name;
+    }
+
+    public static String normalizeCode(String code) {
+        if (code == null || code.isBlank()) {
+            throw new DomainException("The field 'code' is required");
         }
 
         String strippedCode = code.strip();
@@ -30,7 +39,6 @@ public class Station {
             throw new DomainException("The field 'code' must not contain whitespace");
         }
 
-        this.code = strippedCode.toUpperCase(Locale.ROOT);
-        this.name = name;
+        return strippedCode.toUpperCase(Locale.ROOT);
     }
 }
