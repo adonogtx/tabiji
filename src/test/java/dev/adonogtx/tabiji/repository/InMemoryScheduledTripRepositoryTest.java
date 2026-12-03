@@ -6,6 +6,7 @@ import dev.adonogtx.tabiji.domain.Station;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -75,5 +76,36 @@ class InMemoryScheduledTripRepositoryTest {
                 secondTrip)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Duplicate trip id: 1");
+    }
+
+    @Test
+    @DisplayName("Find by origin, destination and departure date returns matching trips")
+    void findByOriginAndDestinationAndDepartureDate_ReturnsTrips_WhenCriteriaMatch() {
+        var nagoya = new Station("NAG", "Nagoya");
+        var osaka = new Station("OSA", "Osaka");
+        var tokyo = new Station("TYO", "Tokyo");
+
+        var departure = LocalDate.of(2026, 11, 16);
+
+        var firstTrip = scheduledTripUtils.newScheduledTripBuilder()
+                .id(1L)
+                .origin(tokyo)
+                .destination(nagoya)
+                .build();
+
+        var secondTrip = scheduledTripUtils.newScheduledTripBuilder()
+                .id(2L)
+                .origin(nagoya)
+                .destination(osaka)
+                .departure(departure.atTime(9, 0))
+                .build();
+
+        var repository = new InMemoryScheduledTripRepository(List.of(firstTrip, secondTrip));
+
+        var result = repository.findByOriginAndDestinationAndDepartureDate(
+                nagoya, osaka, departure
+        );
+
+        assertThat(result).containsExactly(secondTrip);
     }
 }
