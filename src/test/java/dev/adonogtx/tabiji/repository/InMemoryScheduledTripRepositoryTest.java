@@ -218,4 +218,83 @@ class InMemoryScheduledTripRepositoryTest {
 
         assertThat(result).containsExactly(tokyoToNagoya);
     }
+
+    @Test
+    @DisplayName("Find by origin, destination and departure date returns empty list when there are no matching trips")
+    void findByOriginAndDestinationAndDepartureDate_ReturnsEmptyList_WhenThereAreNoMatchingTrips() {
+        var tokyo = new Station("TYO", "Tokyo");
+        var nagoya = new Station("NAG", "Nagoya");
+
+        var departure = LocalDateTime.of(2026, 11, 16, 0, 0);
+        var departureAnotherDay = departure.minusDays(1);
+        var arrival = departureAnotherDay.plusHours(1);
+
+        var tokyoToNagoya = scheduledTripUtils.newScheduledTripBuilder()
+                .id(1L)
+                .origin(tokyo)
+                .destination(nagoya)
+                .departure(departureAnotherDay)
+                .arrival(arrival)
+                .build();
+
+        var repository = new InMemoryScheduledTripRepository(
+                List.of(tokyoToNagoya)
+        );
+
+        var result = repository.findByOriginAndDestinationAndDepartureDate(
+                tokyo, nagoya, departure.toLocalDate()
+        );
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Find by origin, destination and departure date returns a list ordered by departure time when there are matching trips")
+    void findByOriginAndDestinationAndDepartureDate_ReturnsOrderedByDepartureTime_WhenThereAreMatchingTrips() {
+        var nagoya = new Station("NAG", "Nagoya");
+        var tokyo = new Station("TYO", "Tokyo");
+
+        var morningDeparture = LocalDateTime.of(2026, 11, 16, 9, 0);
+        var afternoonDeparture = morningDeparture.plusHours(6);
+        var nightDeparture = afternoonDeparture.plusHours(6);
+        var departureToSearch = morningDeparture.toLocalDate();
+
+        var morningArrival = morningDeparture.plusHours(1);
+        var afternoonArrival = afternoonDeparture.plusHours(1);
+        var nightArrival = nightDeparture.plusHours(1);
+
+        var tokyoMorning = scheduledTripUtils.newScheduledTripBuilder()
+                .id(3L)
+                .origin(tokyo)
+                .destination(nagoya)
+                .departure(morningDeparture)
+                .arrival(morningArrival)
+                .build();
+
+        var tokyoAfternoon = scheduledTripUtils.newScheduledTripBuilder()
+                .id(1L)
+                .origin(tokyo)
+                .destination(nagoya)
+                .departure(afternoonDeparture)
+                .arrival(afternoonArrival)
+                .build();
+
+        var tokyoNight = scheduledTripUtils.newScheduledTripBuilder()
+                .id(2L)
+                .origin(tokyo)
+                .destination(nagoya)
+                .departure(nightDeparture)
+                .arrival(nightArrival)
+                .build();
+
+        var repository = new InMemoryScheduledTripRepository(
+                List.of(tokyoAfternoon, tokyoMorning, tokyoNight)
+        );
+
+        var result = repository.findByOriginAndDestinationAndDepartureDate(
+                tokyo, nagoya, departureToSearch
+        );
+
+        assertThat(result).containsExactly(tokyoMorning, tokyoAfternoon, tokyoNight);
+    }
 }
