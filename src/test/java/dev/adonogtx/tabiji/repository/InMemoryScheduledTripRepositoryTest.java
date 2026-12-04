@@ -6,7 +6,6 @@ import dev.adonogtx.tabiji.domain.Station;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -79,33 +78,106 @@ class InMemoryScheduledTripRepositoryTest {
     }
 
     @Test
-    @DisplayName("Find by origin, destination and departure date returns matching trips")
-    void findByOriginAndDestinationAndDepartureDate_ReturnsTrips_WhenCriteriaMatch() {
+    @DisplayName("Find by origin, destination and departure date excludes the trip when the origin differs")
+    void findByOriginAndDestinationAndDepartureDate_ExcludesTrip_WhenOriginDiffers() {
         var nagoya = new Station("NAG", "Nagoya");
         var osaka = new Station("OSA", "Osaka");
         var tokyo = new Station("TYO", "Tokyo");
 
-        var departure = LocalDate.of(2026, 11, 16);
+        var departure = LocalDateTime.of(2026, 11, 16, 9, 0);
+        var departureToSearch = departure.toLocalDate();
 
-        var firstTrip = scheduledTripUtils.newScheduledTripBuilder()
+        var tokyoToOsaka = scheduledTripUtils.newScheduledTripBuilder()
                 .id(1L)
                 .origin(tokyo)
-                .destination(nagoya)
+                .destination(osaka)
+                .departure(departure)
                 .build();
 
-        var secondTrip = scheduledTripUtils.newScheduledTripBuilder()
+        var nagoyaToOsaka = scheduledTripUtils.newScheduledTripBuilder()
                 .id(2L)
                 .origin(nagoya)
                 .destination(osaka)
-                .departure(departure.atTime(9, 0))
+                .departure(departure)
                 .build();
 
-        var repository = new InMemoryScheduledTripRepository(List.of(firstTrip, secondTrip));
+        var repository = new InMemoryScheduledTripRepository(List.of(tokyoToOsaka, nagoyaToOsaka));
 
         var result = repository.findByOriginAndDestinationAndDepartureDate(
-                nagoya, osaka, departure
+                nagoya, osaka, departureToSearch
         );
 
-        assertThat(result).containsExactly(secondTrip);
+        assertThat(result).containsExactly(nagoyaToOsaka);
     }
+
+    @Test
+    @DisplayName("Find by origin, destination and departure date excludes the trip when the destination differs")
+    void findByOriginAndDestinationAndDepartureDate_ExcludesTrip_WhenDestinationDiffers() {
+        var nagoya = new Station("NAG", "Nagoya");
+        var osaka = new Station("OSA", "Osaka");
+        var tokyo = new Station("TYO", "Tokyo");
+
+        var departure = LocalDateTime.of(2026, 11, 16, 9, 0);
+        var departureToSearch = departure.toLocalDate();
+
+        var tokyoToOsaka = scheduledTripUtils.newScheduledTripBuilder()
+                .id(1L)
+                .origin(tokyo)
+                .destination(osaka)
+                .departure(departure)
+                .build();
+
+        var tokyoToNagoya = scheduledTripUtils.newScheduledTripBuilder()
+                .id(2L)
+                .origin(tokyo)
+                .destination(nagoya)
+                .departure(departure)
+                .build();
+
+        var repository = new InMemoryScheduledTripRepository(List.of(tokyoToOsaka, tokyoToNagoya));
+
+        var result = repository.findByOriginAndDestinationAndDepartureDate(
+                tokyo, nagoya, departureToSearch
+        );
+
+        assertThat(result).containsExactly(tokyoToNagoya);
+    }
+
+    @Test
+    @DisplayName("Find by origin, destination and departure date excludes the trip when the departure date differs")
+    void findByOriginAndDestinationAndDepartureDate_ExcludesTrip_WhenDepartureDateDiffers() {
+        var nagoya = new Station("NAG", "Nagoya");
+        var tokyo = new Station("TYO", "Tokyo");
+
+        var departure = LocalDateTime.of(2026, 11, 16, 9, 0);
+        var arrival = LocalDateTime.of(2026, 11, 16, 10, 0);
+        var arrivalAnotherDay = arrival.minusDays(1);
+        var departureAnotherDay = departure.minusDays(1);
+        var departureToSearch = departure.toLocalDate();
+
+        var tokyoToNagoyaOneDayBefore = scheduledTripUtils.newScheduledTripBuilder()
+                .id(1L)
+                .origin(tokyo)
+                .destination(nagoya)
+                .departure(departureAnotherDay)
+                .arrival(arrivalAnotherDay)
+                .build();
+
+        var tokyoToNagoya = scheduledTripUtils.newScheduledTripBuilder()
+                .id(2L)
+                .origin(tokyo)
+                .destination(nagoya)
+                .departure(departure)
+                .arrival(arrival)
+                .build();
+
+        var repository = new InMemoryScheduledTripRepository(List.of(tokyoToNagoyaOneDayBefore, tokyoToNagoya));
+
+        var result = repository.findByOriginAndDestinationAndDepartureDate(
+                tokyo, nagoya, departureToSearch
+        );
+
+        assertThat(result).containsExactly(tokyoToNagoya);
+    }
+
 }
