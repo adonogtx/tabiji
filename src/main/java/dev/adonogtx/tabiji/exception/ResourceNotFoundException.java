@@ -1,4 +1,4 @@
-package dev.adonogtx.tabiji.service;
+package dev.adonogtx.tabiji.exception;
 
 public class ResourceNotFoundException extends RuntimeException {
     public ResourceNotFoundException(String message) {
