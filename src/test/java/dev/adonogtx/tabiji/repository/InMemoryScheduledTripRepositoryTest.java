@@ -180,4 +180,42 @@ class InMemoryScheduledTripRepositoryTest {
         assertThat(result).containsExactly(tokyoToNagoya);
     }
 
+    @Test
+    @DisplayName("Find by origin, destination and departure date returns trip when departures are at midnight boundaries")
+    void findByOriginAndDestinationAndDepartureDate_ReturnsTrip_WhenDeparturesAreAtMidnightBoundaries() {
+        var nagoya = new Station("NAG", "Nagoya");
+        var tokyo = new Station("TYO", "Tokyo");
+
+        var departure = LocalDateTime.of(2026, 11, 16, 0, 0);
+        var departureToSearch = departure.toLocalDate();
+
+        var arrival = departure.plusHours(1);
+        var departureAnotherDay = departure.minusMinutes(1);
+
+        var tokyoToNagoyaOneDayBefore = scheduledTripUtils.newScheduledTripBuilder()
+                .id(1L)
+                .origin(tokyo)
+                .destination(nagoya)
+                .departure(departureAnotherDay)
+                .arrival(arrival)
+                .build();
+
+        var tokyoToNagoya = scheduledTripUtils.newScheduledTripBuilder()
+                .id(2L)
+                .origin(tokyo)
+                .destination(nagoya)
+                .departure(departure)
+                .arrival(arrival)
+                .build();
+
+        var repository = new InMemoryScheduledTripRepository(
+                List.of(tokyoToNagoyaOneDayBefore, tokyoToNagoya)
+        );
+
+        var result = repository.findByOriginAndDestinationAndDepartureDate(
+                tokyo, nagoya, departureToSearch
+        );
+
+        assertThat(result).containsExactly(tokyoToNagoya);
+    }
 }
