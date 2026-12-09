@@ -1,4 +1,3 @@
-
 package dev.adonogtx.tabiji.service;
 
 import dev.adonogtx.tabiji.commons.ScheduledTripUtils;
@@ -37,7 +36,7 @@ class ScheduledTripServiceTest {
     private ScheduledTripService service;
 
     @Mock
-    private InMemoryScheduledTripRepository tripRepository;
+    private InMemoryScheduledTripRepository scheduledTripRepository;
 
     @Mock
     private InMemoryStationRepository stationRepository;
@@ -79,7 +78,7 @@ class ScheduledTripServiceTest {
                 .isInstanceOf(DomainException.class)
                 .withMessage("The field 'date' is required");
 
-        BDDMockito.verifyNoInteractions(stationRepository, tripRepository);
+        BDDMockito.verifyNoInteractions(stationRepository, scheduledTripRepository);
     }
 
     @Test
@@ -99,7 +98,7 @@ class ScheduledTripServiceTest {
                 .willReturn(Optional.of(ORIGIN_STATION));
         BDDMockito.given(stationRepository.findByCode(DESTINATION_TO_SEARCH))
                 .willReturn(Optional.of(DESTINATION_STATION));
-        BDDMockito.given(tripRepository.findByOriginAndDestinationAndDepartureDate(
+        BDDMockito.given(scheduledTripRepository.findByOriginAndDestinationAndDepartureDate(
                         ORIGIN_STATION, DESTINATION_STATION, DATE_TO_SEARCH))
                 .willReturn(List.of(matchingTrip));
 
@@ -117,7 +116,7 @@ class ScheduledTripServiceTest {
                 .willReturn(Optional.of(ORIGIN_STATION));
         BDDMockito.given(stationRepository.findByCode(DESTINATION_TO_SEARCH))
                 .willReturn(Optional.of(DESTINATION_STATION));
-        BDDMockito.given(tripRepository.findByOriginAndDestinationAndDepartureDate(
+        BDDMockito.given(scheduledTripRepository.findByOriginAndDestinationAndDepartureDate(
                         ORIGIN_STATION, DESTINATION_STATION, DATE_TO_SEARCH))
                 .willReturn(List.of());
 
