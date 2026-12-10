@@ -32,4 +32,6 @@ Exceptions are placed by what they represent:
 * Exceptions now live in two packages. Every new exception must be classified
   first: is it a broken business rule or not?
 * An exception for reserving a seat that already has an active reservation is
-  a broken business rule,
+  a broken business rule, but no domain object can detect it: only the service
+  sees the other reservations of the seat. Following the rule above, it lives
+  in `exception`, not in `domain`.
