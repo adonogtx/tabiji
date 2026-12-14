@@ -2,6 +2,8 @@
 package dev.adonogtx.tabiji.repository;
 
 import dev.adonogtx.tabiji.domain.Reservation;
+import dev.adonogtx.tabiji.domain.ScheduledTrip;
+import dev.adonogtx.tabiji.domain.Seat;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -18,5 +20,13 @@ public class InMemoryReservationRepository {
 
     public Long nextId() {
         return counter.incrementAndGet();
+    }
+
+    public boolean existsActiveByTripAndSeat(ScheduledTrip trip, Seat seat) {
+        return reservations.values()
+                .stream()
+                .anyMatch(reservation -> reservation.getTrip().equals(trip)
+                        && reservation.getSeat().equals(seat)
+                        && reservation.isActive());
     }
 }

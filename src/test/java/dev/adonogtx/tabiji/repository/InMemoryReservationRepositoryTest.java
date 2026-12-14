@@ -1,6 +1,10 @@
 
 package dev.adonogtx.tabiji.repository;
 
+import dev.adonogtx.tabiji.commons.ReservationUtils;
+import dev.adonogtx.tabiji.domain.Reservation;
+import dev.adonogtx.tabiji.domain.ScheduledTrip;
+import dev.adonogtx.tabiji.domain.Seat;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -8,6 +12,7 @@ import org.junit.jupiter.api.Test;
 class InMemoryReservationRepositoryTest {
 
     InMemoryReservationRepository repository = new InMemoryReservationRepository();
+    ReservationUtils reservationUtils = new ReservationUtils();
 
     @Test
     @DisplayName("NextId returns different ids when called twice")
@@ -17,5 +22,16 @@ class InMemoryReservationRepositoryTest {
 
         Assertions.assertThat(firstId).isEqualTo(1L);
         Assertions.assertThat(secondId).isEqualTo(2L);
+    }
+
+    @Test
+    @DisplayName("ExistsActiveByTripAndSeat returns true when an active reservation exists for the seat on the trip")
+    void existsActiveByTripAndSeat_ReturnsTrue_WhenActiveReservationExistsForSeatOnTrip() {
+        var reservation = reservationUtils.newReservation();
+        repository.save(reservation);
+
+        boolean exists = repository.existsActiveByTripAndSeat(reservation.getTrip(), reservation.getSeat());
+
+        Assertions.assertThat(exists).isTrue();
     }
 }
