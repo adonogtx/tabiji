@@ -34,4 +34,27 @@ class InMemoryReservationRepositoryTest {
 
         Assertions.assertThat(exists).isTrue();
     }
+
+
+    @Test
+    @DisplayName("ExistsActiveByTripAndSeat returns false when an active reservation does not exist for the seat on the trip")
+    void existsActiveByTripAndSeat_ReturnsFalse_WhenActiveReservationDoesNotExistForSeatOnTrip() {
+        var reservation = reservationUtils.newReservation();
+
+        boolean result = repository.existsActiveByTripAndSeat(reservation.getTrip(), reservation.getSeat());
+
+        Assertions.assertThat(result).isFalse();
+    }
+
+    @Test
+    @DisplayName("ExistsActiveByTripAndSeat returns false when the reservation is cancelled")
+    void existsActiveByTripAndSeat_ReturnsFalse_WhenReservationIsCancelled() {
+        var reservation = reservationUtils.newReservation();
+        reservation.cancel();
+        repository.save(reservation);
+
+        boolean result = repository.existsActiveByTripAndSeat(reservation.getTrip(), reservation.getSeat());
+
+        Assertions.assertThat(result).isFalse();
+    }
 }
