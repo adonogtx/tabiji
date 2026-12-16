@@ -7,6 +7,7 @@ import lombok.ToString;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 @Getter
@@ -68,5 +69,14 @@ public class ScheduledTrip {
 
     public boolean hasSeat(Seat seat) {
         return seats.contains(seat);
+    }
+
+    public Optional<Seat> findSeat(int carNumber, String seatCode) {
+        var normalizedSeatCode = Seat.normalizeCode(seatCode);
+
+        return seats.stream()
+                .filter(seat -> seat.getCarNumber() == carNumber)
+                .filter(seat -> seat.getSeatCode().equals(normalizedSeatCode))
+                .findFirst();
     }
 }

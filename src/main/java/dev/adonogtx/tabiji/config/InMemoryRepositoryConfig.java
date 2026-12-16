@@ -3,6 +3,7 @@ package dev.adonogtx.tabiji.config;
 import dev.adonogtx.tabiji.domain.ScheduledTrip;
 import dev.adonogtx.tabiji.domain.Seat;
 import dev.adonogtx.tabiji.domain.Station;
+import dev.adonogtx.tabiji.repository.InMemoryReservationRepository;
 import dev.adonogtx.tabiji.repository.InMemoryScheduledTripRepository;
 import dev.adonogtx.tabiji.repository.InMemoryStationRepository;
 import org.springframework.context.annotation.Bean;
@@ -57,6 +58,11 @@ public class InMemoryRepositoryConfig {
         var trips = List.of(tokyoToNagoya, nagoyaToOsaka);
 
         return new InMemoryScheduledTripRepository(trips);
+    }
+
+    @Bean
+    public InMemoryReservationRepository reservationRepository() {
+        return new InMemoryReservationRepository();
     }
 
     private Station findStation(InMemoryStationRepository repository, String code) {
