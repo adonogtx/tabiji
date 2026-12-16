@@ -19,6 +19,11 @@ public class Seat {
         if (carNumber <= 0) {
             throw new DomainException("The field 'carNumber' must be greater than zero");
         }
+        this.carNumber = carNumber;
+        this.seatCode = normalizeCode(seatCode);
+    }
+
+    public static String normalizeCode(String seatCode) {
         if (seatCode == null || seatCode.isBlank()) {
             throw new DomainException("The field 'seatCode' is required");
         }
@@ -29,7 +34,6 @@ public class Seat {
             throw new DomainException("The field 'seatCode' must not contain whitespace");
         }
 
-        this.carNumber = carNumber;
-        this.seatCode = strippedSeatCode.toUpperCase(Locale.ROOT);
+        return strippedSeatCode.toUpperCase(Locale.ROOT);
     }
 }
