@@ -72,9 +72,11 @@ public class ScheduledTrip {
     }
 
     public Optional<Seat> findSeat(int carNumber, String seatCode) {
+        var normalizedSeatCode = Seat.normalizeCode(seatCode);
+
         return seats.stream()
                 .filter(seat -> seat.getCarNumber() == carNumber)
-                .filter(seat -> seat.getSeatCode().equals(seatCode))
+                .filter(seat -> seat.getSeatCode().equals(normalizedSeatCode))
                 .findFirst();
     }
 }
