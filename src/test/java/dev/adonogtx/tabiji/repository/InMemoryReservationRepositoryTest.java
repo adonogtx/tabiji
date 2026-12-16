@@ -2,9 +2,6 @@
 package dev.adonogtx.tabiji.repository;
 
 import dev.adonogtx.tabiji.commons.ReservationUtils;
-import dev.adonogtx.tabiji.domain.Reservation;
-import dev.adonogtx.tabiji.domain.ScheduledTrip;
-import dev.adonogtx.tabiji.domain.Seat;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
