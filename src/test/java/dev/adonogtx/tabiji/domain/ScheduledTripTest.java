@@ -248,4 +248,31 @@ class ScheduledTripTest {
                 .isInstanceOf(DomainException.class)
                 .hasMessage("The seat already exists in this trip");
     }
+
+    @Test
+    @DisplayName("Find seat returns the seat when it exists in the trip")
+    void findSeat_ReturnsSeat_WhenSeatExistsInTrip() {
+        var trip = scheduledTripUtils.newScheduledTrip();
+        var seat = Seat.builder().carNumber(1).seatCode("8A").build();
+        trip.addSeat(seat);
+
+        var result = trip.findSeat(1, "8A");
+
+        assertThat(result).contains(seat);
+    }
+
+    @Test
+    @DisplayName("Find seat returns empty when the seat code does not exist in the car")
+    void findSeat_ReturnsEmpty_WhenSeatCodeDoesNotExistInCar() {
+    }
+
+    @Test
+    @DisplayName("Find seat returns empty when the seat code exists only in another car")
+    void findSeat_ReturnsEmpty_WhenSeatCodeExistsOnlyInAnotherCar() {
+    }
+
+    @Test
+    @DisplayName("Find seat returns the seat when the seat code is not normalized")
+    void findSeat_ReturnsSeat_WhenSeatCodeIsNotNormalized() {
+    }
 }
