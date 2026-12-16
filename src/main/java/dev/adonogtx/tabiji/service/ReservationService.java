@@ -20,10 +20,11 @@ public class ReservationService {
     public Reservation createReservation(Long tripId, int carNumber, String seatCode, String passengerName) {
 
         var scheduledTrip = scheduledTripRepository.findById(tripId)
-                .orElseThrow(() -> new ResourceNotFoundException("Trip not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("The trip %d was not found".formatted(tripId)));
 
         var seat = scheduledTrip.findSeat(carNumber, seatCode)
-                .orElseThrow(() -> new ResourceNotFoundException("Seat not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("The seat %s in car %d was not found on trip %d"
+                        .formatted(seatCode, carNumber, tripId)));
 
         if (reservationRepository.existsActiveByTripAndSeat(scheduledTrip, seat)) {
             var message = "The seat %s in car %d on trip %d is already reserved"
