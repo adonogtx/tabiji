@@ -94,4 +94,38 @@ class ReservationControllerTest {
                         JsonCompareMode.STRICT
                 ));
     }
+
+    @Test
+    @DisplayName("reserve returns not found when scheduled trip is unknown")
+    void reserve_ReturnsNotFound_WhenScheduledTripIsUnknown() throws Exception {
+        var expectedJson = """
+            {
+                "title": "Not Found",
+                "status": 404,
+                "detail": "The trip 99 was not found",
+                "instance": "/v1/trips/99/reservations"
+            }
+            """;
+
+        given(service.createReservation(99L, 3, "12A", "Hasegawa"))
+                .willThrow(new ResourceNotFoundException(
+                        "The trip 99 was not found"
+                ));
+
+        mockMvc.perform(post("/v1/trips/99/reservations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "carNumber": 3,
+                                "seatCode": "12A",
+                                "passengerName": "Hasegawa"
+                            }
+                            """))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(content().json(
+                        expectedJson,
+                        JsonCompareMode.STRICT
+                ));
+    }
 }
