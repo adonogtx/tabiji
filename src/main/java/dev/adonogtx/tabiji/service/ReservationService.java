@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -43,5 +44,12 @@ public class ReservationService {
         reservationRepository.save(reservation);
 
         return reservation;
+    }
+
+    public void cancelReservation(Long id) {
+        var reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("The reservation %d was not found".formatted(id)));
+        reservation.cancel();
+        reservationRepository.save(reservation);
     }
 }

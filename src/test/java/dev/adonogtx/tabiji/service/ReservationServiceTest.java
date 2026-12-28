@@ -1,6 +1,9 @@
 package dev.adonogtx.tabiji.service;
 
+import dev.adonogtx.tabiji.commons.ReservationUtils;
 import dev.adonogtx.tabiji.commons.ScheduledTripUtils;
+import dev.adonogtx.tabiji.domain.Reservation;
+import dev.adonogtx.tabiji.domain.ReservationStatus;
 import dev.adonogtx.tabiji.domain.Seat;
 import dev.adonogtx.tabiji.exception.ResourceNotFoundException;
 import dev.adonogtx.tabiji.exception.SeatAlreadyReservedException;
@@ -37,6 +40,7 @@ class ReservationServiceTest {
 
     private ReservationService service;
     private final ScheduledTripUtils scheduledTripUtils = new ScheduledTripUtils();
+    private final ReservationUtils reservationUtils = new ReservationUtils();
 
     @BeforeEach
     void setUp() {
@@ -117,5 +121,17 @@ class ReservationServiceTest {
                 .withMessage("The seat 8A in car 1 on trip 1 is already reserved");
 
         BDDMockito.then(reservationRepository).should(never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Cancel reservation cancels the reservation when it exists")
+    void cancelReservation_CancelsReservation_WhenReservationExists() {
+        var reservation = reservationUtils.newReservation();
+        BDDMockito.given(reservationRepository.findById(1L)).willReturn(Optional.of(reservation));
+
+        service.cancelReservation(1L);
+
+        assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.CANCELLED);
+        BDDMockito.then(reservationRepository).should().save(reservation);
     }
 }
