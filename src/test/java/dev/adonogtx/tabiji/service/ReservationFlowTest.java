@@ -22,7 +22,6 @@ class ReservationFlowTest {
     @Test
     @DisplayName("Create reservation returns an active reservation when the previous reservation was cancelled")
     void createReservation_ReturnsActiveReservation_WhenPreviousReservationWasCancelled() {
-
         var trip = new ScheduledTripUtils().newScheduledTrip();
         var seat = Seat.builder()
                 .carNumber(1)

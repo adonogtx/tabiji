@@ -2,13 +2,10 @@
 package dev.adonogtx.tabiji.repository;
 
 import dev.adonogtx.tabiji.commons.ReservationUtils;
-import dev.adonogtx.tabiji.domain.ReservationStatus;
-import dev.adonogtx.tabiji.exception.ResourceNotFoundException;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class InMemoryReservationRepositoryTest {
 
