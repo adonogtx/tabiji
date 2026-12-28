@@ -6,6 +6,7 @@ import dev.adonogtx.tabiji.domain.ScheduledTrip;
 import dev.adonogtx.tabiji.domain.Seat;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -28,5 +29,10 @@ public class InMemoryReservationRepository {
                 .anyMatch(reservation -> reservation.getTrip().equals(trip)
                         && reservation.getSeat().equals(seat)
                         && reservation.isActive());
+    }
+
+    public Optional<Reservation> findById(Long id) {
+        var result = reservations.get(id);
+        return Optional.ofNullable(result);
     }
 }

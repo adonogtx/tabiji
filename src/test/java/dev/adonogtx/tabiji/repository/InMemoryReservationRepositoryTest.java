@@ -6,6 +6,8 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static org.assertj.core.api.Assertions.*;
+
 class InMemoryReservationRepositoryTest {
 
     InMemoryReservationRepository repository = new InMemoryReservationRepository();
@@ -17,8 +19,8 @@ class InMemoryReservationRepositoryTest {
         Long firstId = repository.nextId();
         Long secondId = repository.nextId();
 
-        Assertions.assertThat(firstId).isEqualTo(1L);
-        Assertions.assertThat(secondId).isEqualTo(2L);
+        assertThat(firstId).isEqualTo(1L);
+        assertThat(secondId).isEqualTo(2L);
     }
 
     @Test
@@ -29,7 +31,7 @@ class InMemoryReservationRepositoryTest {
 
         boolean exists = repository.existsActiveByTripAndSeat(reservation.getTrip(), reservation.getSeat());
 
-        Assertions.assertThat(exists).isTrue();
+        assertThat(exists).isTrue();
     }
 
 
@@ -40,7 +42,7 @@ class InMemoryReservationRepositoryTest {
 
         boolean result = repository.existsActiveByTripAndSeat(reservation.getTrip(), reservation.getSeat());
 
-        Assertions.assertThat(result).isFalse();
+        assertThat(result).isFalse();
     }
 
     @Test
@@ -52,6 +54,24 @@ class InMemoryReservationRepositoryTest {
 
         boolean result = repository.existsActiveByTripAndSeat(reservation.getTrip(), reservation.getSeat());
 
-        Assertions.assertThat(result).isFalse();
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    @DisplayName("FindById returns reservation when exists")
+    void findById_ReturnsReservation_WhenReservationExists() {
+        var reservation = reservationUtils.newReservation();
+        repository.save(reservation);
+        var result = repository.findById(reservation.getId());
+        assertThat(result).contains(reservation);
+    }
+
+    @Test
+    @DisplayName("FindById returns empty when reservation does not exist")
+    void findById_ReturnsEmpty_WhenReservationDoesNotExist() {
+        var reservation = reservationUtils.newReservation();
+        repository.save(reservation);
+        var result = repository.findById(99L);
+        assertThat(result).isEmpty();
     }
 }
