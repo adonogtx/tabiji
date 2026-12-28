@@ -134,4 +134,16 @@ class ReservationServiceTest {
         assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.CANCELLED);
         BDDMockito.then(reservationRepository).should().save(reservation);
     }
+
+    @Test
+    @DisplayName("Cancel reservation throws ResourceNotFoundException when reservation does not exist")
+    void cancelReservation_ThrowsResourceNotFoundException_WhenReservationDoesNotExist() {
+        BDDMockito.given(reservationRepository.findById(99L)).willReturn(Optional.empty());
+
+        assertThatExceptionOfType(ResourceNotFoundException.class)
+                .isThrownBy(() -> service.cancelReservation(99L))
+                .withMessage("The reservation 99 was not found");
+
+        BDDMockito.then(reservationRepository).should(never()).save(any());
+    }
 }
