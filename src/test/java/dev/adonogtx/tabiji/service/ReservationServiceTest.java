@@ -3,6 +3,7 @@ package dev.adonogtx.tabiji.service;
 import dev.adonogtx.tabiji.commons.ReservationUtils;
 import dev.adonogtx.tabiji.commons.ScheduledTripUtils;
 import dev.adonogtx.tabiji.domain.DomainException;
+import dev.adonogtx.tabiji.domain.Reservation;
 import dev.adonogtx.tabiji.domain.ReservationStatus;
 import dev.adonogtx.tabiji.domain.Seat;
 import dev.adonogtx.tabiji.exception.ResourceNotFoundException;
@@ -126,7 +127,16 @@ class ReservationServiceTest {
     @Test
     @DisplayName("Cancel reservation cancels the reservation when it exists")
     void cancelReservation_CancelsReservation_WhenReservationExists() {
-        var reservation = reservationUtils.newReservation();
+        var trip = scheduledTripUtils.newScheduledTrip();
+        var seat = Seat.builder().carNumber(1).seatCode("8A").build();
+        trip.addSeat(seat);
+        var reservation = Reservation.builder()
+                .id(1L)
+                .trip(trip)
+                .seat(seat)
+                .passengerName("Gustavo")
+                .createdAt(NOW)
+                .build();
         BDDMockito.given(reservationRepository.findById(1L)).willReturn(Optional.of(reservation));
 
         service.cancelReservation(1L);
