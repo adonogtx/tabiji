@@ -2,7 +2,7 @@ package dev.adonogtx.tabiji.service;
 
 import dev.adonogtx.tabiji.commons.ReservationUtils;
 import dev.adonogtx.tabiji.commons.ScheduledTripUtils;
-import dev.adonogtx.tabiji.domain.Reservation;
+import dev.adonogtx.tabiji.domain.DomainException;
 import dev.adonogtx.tabiji.domain.ReservationStatus;
 import dev.adonogtx.tabiji.domain.Seat;
 import dev.adonogtx.tabiji.exception.ResourceNotFoundException;
@@ -143,6 +143,20 @@ class ReservationServiceTest {
         assertThatExceptionOfType(ResourceNotFoundException.class)
                 .isThrownBy(() -> service.cancelReservation(99L))
                 .withMessage("The reservation 99 was not found");
+
+        BDDMockito.then(reservationRepository).should(never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Cancel reservation throws DomainException when reservation is already cancelled")
+    void cancelReservation_ThrowsDomainException_WhenReservationIsAlreadyCancelled() {
+        var reservation = reservationUtils.newReservation();
+        reservation.cancel();
+        BDDMockito.given(reservationRepository.findById(1L)).willReturn(Optional.of(reservation));
+
+        assertThatExceptionOfType(DomainException.class)
+                .isThrownBy(() -> service.cancelReservation(1L))
+                .withMessage("The reservation 1 cannot be cancelled because its status is CANCELLED");
 
         BDDMockito.then(reservationRepository).should(never()).save(any());
     }
