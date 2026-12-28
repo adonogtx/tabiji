@@ -1,6 +1,10 @@
 package dev.adonogtx.tabiji.service;
 
+import dev.adonogtx.tabiji.commons.ReservationUtils;
 import dev.adonogtx.tabiji.commons.ScheduledTripUtils;
+import dev.adonogtx.tabiji.domain.DomainException;
+import dev.adonogtx.tabiji.domain.Reservation;
+import dev.adonogtx.tabiji.domain.ReservationStatus;
 import dev.adonogtx.tabiji.domain.Seat;
 import dev.adonogtx.tabiji.exception.ResourceNotFoundException;
 import dev.adonogtx.tabiji.exception.SeatAlreadyReservedException;
@@ -37,6 +41,7 @@ class ReservationServiceTest {
 
     private ReservationService service;
     private final ScheduledTripUtils scheduledTripUtils = new ScheduledTripUtils();
+    private final ReservationUtils reservationUtils = new ReservationUtils();
 
     @BeforeEach
     void setUp() {
@@ -115,6 +120,53 @@ class ReservationServiceTest {
         assertThatExceptionOfType(SeatAlreadyReservedException.class)
                 .isThrownBy(() -> service.createReservation(1L, 1, "8A", "Gustavo"))
                 .withMessage("The seat 8A in car 1 on trip 1 is already reserved");
+
+        BDDMockito.then(reservationRepository).should(never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Cancel reservation cancels the reservation when it exists")
+    void cancelReservation_CancelsReservation_WhenReservationExists() {
+        var trip = scheduledTripUtils.newScheduledTrip();
+        var seat = Seat.builder().carNumber(1).seatCode("8A").build();
+        trip.addSeat(seat);
+        var reservation = Reservation.builder()
+                .id(1L)
+                .trip(trip)
+                .seat(seat)
+                .passengerName("Gustavo")
+                .createdAt(NOW)
+                .build();
+        BDDMockito.given(reservationRepository.findById(1L)).willReturn(Optional.of(reservation));
+
+        service.cancelReservation(1L);
+
+        assertThat(reservation.getStatus()).isEqualTo(ReservationStatus.CANCELLED);
+        BDDMockito.then(reservationRepository).should().save(reservation);
+    }
+
+    @Test
+    @DisplayName("Cancel reservation throws ResourceNotFoundException when reservation does not exist")
+    void cancelReservation_ThrowsResourceNotFoundException_WhenReservationDoesNotExist() {
+        BDDMockito.given(reservationRepository.findById(99L)).willReturn(Optional.empty());
+
+        assertThatExceptionOfType(ResourceNotFoundException.class)
+                .isThrownBy(() -> service.cancelReservation(99L))
+                .withMessage("The reservation 99 was not found");
+
+        BDDMockito.then(reservationRepository).should(never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Cancel reservation throws DomainException when reservation is already cancelled")
+    void cancelReservation_ThrowsDomainException_WhenReservationIsAlreadyCancelled() {
+        var reservation = reservationUtils.newReservation();
+        reservation.cancel();
+        BDDMockito.given(reservationRepository.findById(1L)).willReturn(Optional.of(reservation));
+
+        assertThatExceptionOfType(DomainException.class)
+                .isThrownBy(() -> service.cancelReservation(1L))
+                .withMessage("The reservation 1 cannot be cancelled because its status is CANCELLED");
 
         BDDMockito.then(reservationRepository).should(never()).save(any());
     }

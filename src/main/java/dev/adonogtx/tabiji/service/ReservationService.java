@@ -44,4 +44,11 @@ public class ReservationService {
 
         return reservation;
     }
+
+    public void cancelReservation(Long id) {
+        var reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("The reservation %d was not found".formatted(id)));
+        reservation.cancel();
+        reservationRepository.save(reservation);
+    }
 }
