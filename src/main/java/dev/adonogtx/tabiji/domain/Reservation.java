@@ -55,7 +55,7 @@ public class Reservation {
 
     public void cancel() {
         if (!isActive()) {
-            throw new DomainException("The reservation " + this.id + " cannot be cancelled because its status is " + this.status);
+            throw new ReservationAlreadyCancelledException("The reservation " + this.id + " cannot be cancelled because its status is " + this.status);
         }
         this.status = ReservationStatus.CANCELLED;
     }
