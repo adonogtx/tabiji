@@ -13,8 +13,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.then;
+import static org.mockito.BDDMockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -160,5 +159,26 @@ class ReservationControllerTest {
                 .andExpect(content().string(""));
 
         then(service).should().cancelReservation(1L);
+    }
+
+    @Test
+    @DisplayName("Cancel returns not found when reservation does not exist")
+    void cancel_ReturnsNotFound_WhenReservationDoesNotExist() throws Exception {
+        var expectedJson = """
+                {
+                    "title": "Not Found",
+                    "status": 404,
+                    "detail": "The reservation 99 was not found",
+                    "instance": "/v1/reservations/99"
+                }
+                """;
+
+        willThrow(new ResourceNotFoundException("The reservation 99 was not found"))
+                .given(service).cancelReservation(99L);
+
+        mockMvc.perform(delete("/v1/reservations/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(content().json(expectedJson, JsonCompareMode.STRICT));
     }
 }
