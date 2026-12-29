@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -149,5 +150,15 @@ class ReservationControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(content().json(expectedJson, JsonCompareMode.STRICT));
+    }
+
+    @Test
+    @DisplayName("Cancel returns no content when reservation is cancelled")
+    void cancel_ReturnsNoContent_WhenReservationIsCancelled() throws Exception {
+        mockMvc.perform(delete("/v1/reservations/1"))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+
+        then(service).should().cancelReservation(1L);
     }
 }
