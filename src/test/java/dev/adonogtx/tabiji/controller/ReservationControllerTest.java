@@ -1,6 +1,7 @@
 package dev.adonogtx.tabiji.controller;
 
 import dev.adonogtx.tabiji.commons.ReservationUtils;
+import dev.adonogtx.tabiji.domain.ReservationAlreadyCancelledException;
 import dev.adonogtx.tabiji.exception.ResourceNotFoundException;
 import dev.adonogtx.tabiji.exception.SeatAlreadyReservedException;
 import dev.adonogtx.tabiji.service.ReservationService;
@@ -178,6 +179,28 @@ class ReservationControllerTest {
 
         mockMvc.perform(delete("/v1/reservations/99"))
                 .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(content().json(expectedJson, JsonCompareMode.STRICT));
+    }
+
+    @Test
+    @DisplayName("Cancel returns conflict when reservation is already cancelled")
+    void cancel_ReturnsConflict_WhenReservationIsAlreadyCancelled() throws Exception {
+        var expectedJson = """
+                {
+                    "title": "Conflict",
+                    "status": 409,
+                    "detail": "The reservation 1 cannot be cancelled because its status is CANCELLED",
+                    "instance": "/v1/reservations/1"
+                }
+                """;
+
+        willThrow(new ReservationAlreadyCancelledException(
+                "The reservation 1 cannot be cancelled because its status is CANCELLED"))
+                .given(service).cancelReservation(1L);
+
+        mockMvc.perform(delete("/v1/reservations/1"))
+                .andExpect(status().isConflict())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(content().json(expectedJson, JsonCompareMode.STRICT));
     }
