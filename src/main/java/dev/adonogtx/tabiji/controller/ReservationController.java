@@ -36,4 +36,11 @@ public class ReservationController {
         return ResponseEntity.created(location).body(reservationResponse);
     }
 
+    @DeleteMapping("/reservations/{id}")
+    public ResponseEntity<Void> cancel(@PathVariable Long id) {
+
+        service.cancelReservation(id);
+
+        return ResponseEntity.noContent().build();
+    }
 }

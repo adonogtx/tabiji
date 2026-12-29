@@ -49,3 +49,9 @@ HTTP responses. Services and the exceptions they throw do not depend on HTTP.
 * Exceptions without a handler still result in HTTP 500. Validation errors
   (400) and `DomainException` are not mapped yet; they will adopt this format
   in the "Predictable errors" item of the roadmap.
+* Cancelling a reservation that is already cancelled returns 409, because the
+  request conflicts with its current state (TBJ-22). This case has its own
+  type, `ReservationAlreadyCancelledException`, which extends
+  `DomainException`. Mapping every `DomainException` to 409 would also turn
+  invalid input, such as a blank passenger name, into a conflict. Other
+  `DomainException` cases remain unmapped.
